@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Copa - Seleções</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+        
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #3b82f6;
+            --accent: #eab308;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            color: var(--accent);
+            text-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-btn {
+            padding: 12px 28px;
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .nav-btn:hover, .nav-btn.active {
+            background: var(--secondary);
+            transform: translateY(-3px);
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .teams-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+        }
+        
+        .team-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        
+        .team-card:hover {
+            transform: translateY(-12px) scale(1.04);
+            box-shadow: 0 25px 30px -8px rgba(0,0,0,0.4);
+        }
+        
+        .team-flag {
+            height: 170px;
+            background: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+        }
+        
+        .team-info {
+            padding: 20px;
+        }
+        
+        .team-name {
+            font-size: 1.45rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        
+        .team-group {
+            color: #94a3b8;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: #1e2937;
+            max-width: 950px;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .modal-header {
+            padding: 24px 28px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: white;
+        }
+        
+        .modal-close {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+        }
+        
+        .players-grid {
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .player-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 18px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .player-card:hover {
+            background: rgba(255,255,255,0.18);
+            transform: translateY(-6px);
+        }
+        
+        .player-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 80px 20px;
+            color: #94a3b8;
+            font-size: 1.3rem;
+        }
+        
+        .match-card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 Copa do Mundo</h1>
+            <p>Simulação com Service + Controller</p>
+        </header>
+        
+        <div class="nav">
+            <button class="nav-btn active" onclick="showSection('teams')">Seleções</button>
+            <button class="nav-btn" onclick="showSection('matches')">Partidas</button>
+        </div>
+        
+        <div id="teams-section" class="section">
+            <div class="teams-grid" id="teams-grid"></div>
+        </div>
+        
+        <div id="matches-section" class="section" style="display:none;">
+            <h2 style="text-align:center; margin-bottom:24px;">Próximas Partidas</h2>
+            <div id="matches-list"></div>
+        </div>
+    </div>
+    
+    <!-- Modal de Detalhes da Seleção -->
+    <div id="team-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modal-header">
+                <div id="modal-flag" style="font-size:3.5rem;"></div>
+                <div>
+                    <h2 id="modal-team-name"></h2>
+                    <p id="modal-team-group" style="opacity:0.9;"></p>
+                </div>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="players-grid" id="players-grid"></div>
+        </div>
+    </div>
+
+    <script src="Service/selecao_cont.js"></script>
+    <script src="Service/partidas_cont.js"></script>
+    <script src="Controller/selecao_cont.js"></script>
+    <script src="Controller/jogadores_cont.js"></script>
+    <script src="Controller/partidas_cont.js"></script>
+    <script>
+        let currentData = {};
+        
+        async function initApp() {
+            currentData.teams = await SelecaoService.getAllSelecoes();
+            currentData.matches = await PartidasService.getAllPartidas();
+            renderTeams();
+            renderMatches();
+        }
+        
+        function showSection(section) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            document.getElementById('teams-section').style.display = section === 'teams' ? 'block' : 'none';
+            document.getElementById('matches-section').style.display = section === 'matches' ? 'block' : 'none';
+        }
+        
+        function renderTeams() {
+            const grid = document.getElementById('teams-grid');
+            grid.innerHTML = '';
+            
+            currentData.teams.forEach(team => {
+                const card = document.createElement('div');
+                card.className = 'team-card';
+                card.innerHTML = `
+                    <div class="team-flag">${team.flag}</div>
+                    <div class="team-info">
+                        <div class="team-name">${team.nome}</div>
+                        <div class="team-group">Grupo ${team.grupo} • ${team.jogadores.length} jogadores</div>
+                    </div>
+                `;
+                card.addEventListener('click', () => showTeamDetails(team));
+                grid.appendChild(card);
+            });
+        }
+        
+        function showTeamDetails(team) {
+            document.getElementById('modal-flag').textContent = team.flag;
+            document.getElementById('modal-team-name').textContent = team.nome;
+            document.getElementById('modal-team-group').textContent = `Grupo ${team.grupo}`;
+            
+            const grid = document.getElementById('players-grid');
+            grid.innerHTML = '';
+            
+            if (team.jogadores && team.jogadores.length) {
+                team.jogadores.forEach(p => {
+                    const pc = document.createElement('div');
+                    pc.className = 'player-card';
+                    pc.innerHTML = `
+                        <div class="player-number">${p.numero}</div>
+                        <div class="player-name">${p.nome}</div>
+                        <div style="color:#94a3b8; margin-top:4px;">${p.posicao}</div>
+                    `;
+                    grid.appendChild(pc);
+                });
+            } else {
+                grid.innerHTML = `<div class="no-data">Nenhum jogador cadastrado.</div>`;
+            }
+            
+            document.getElementById('team-modal').style.display = 'flex';
+        }
+        
+        function closeModal() {
+            document.getElementById('team-modal').style.display = 'none';
+        }
+        
+        function renderMatches() {
+            const container = document.getElementById('matches-list');
+            container.innerHTML = '';
+            
+            currentData.matches.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'match-card';
+                card.innerHTML = `
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <span style="font-size:2.2rem;">${m.team1.flag}</span>
+                        <strong>${m.team1.nome}</strong>
+                    </div>
+                    <div style="text-align:center;">
+                        <strong>${m.data} • ${m.horario}</strong><br>
+                        <small>${m.estadio}</small>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px; justify-content:flex-end;">
+                        <strong>${m.team2.nome}</strong>
+                        <span style="font-size:2.2rem;">${m.team2.flag}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        document.getElementById('team-modal').addEventListener('click', e => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+        
+        window.onload = initApp;
+    </script>
+</body>
+</html>
